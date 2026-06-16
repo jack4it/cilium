@@ -19,6 +19,7 @@ import (
 	"github.com/cilium/cilium/pkg/annotation"
 	cmnamespace "github.com/cilium/cilium/pkg/clustermesh/namespace"
 	serviceStore "github.com/cilium/cilium/pkg/clustermesh/store"
+	"github.com/cilium/cilium/pkg/clustermesh/types"
 	cmtypes "github.com/cilium/cilium/pkg/clustermesh/types"
 	"github.com/cilium/cilium/pkg/k8s"
 	k8sClient "github.com/cilium/cilium/pkg/k8s/client"
@@ -59,6 +60,7 @@ type ServiceSyncParams struct {
 	cell.In
 
 	Config                  ServiceSyncConfig
+	ServiceModeV2Config     types.ServiceModeV2Config
 	Log                     *slog.Logger
 	ClusterInfo             cmtypes.ClusterInfo
 	Clientset               k8sClient.Clientset
@@ -78,6 +80,9 @@ type serviceSync struct {
 
 func registerServiceSync(jg job.Group, p ServiceSyncParams) {
 	if !p.Config.Enabled || !p.Clientset.IsEnabled() || !p.KVStoreClient.IsEnabled() {
+		return
+	}
+	if !p.ServiceModeV2Config.ServiceModeV2.ShouldExportLegacyServices() {
 		return
 	}
 
